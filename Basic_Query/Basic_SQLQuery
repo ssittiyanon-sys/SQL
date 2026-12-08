@@ -1,0 +1,326 @@
+USE master
+GO
+
+USE MyDatabase
+GO
+
+/*
+This
+is
+a
+multiple
+line
+comment
+*/
+
+--Retrieve All Customer Data
+
+
+SELECT * --2
+	FROM dbo.customers --1
+GO
+
+-- ======================================================
+--SELECT *
+--Retrieve All Order Data
+-- ======================================================
+
+SELECT * --2
+	FROM dbo.orders --1
+GO
+
+--SELECT ..., ..., ...
+--Retrieve Few Columns as Needed
+--such as first_name, country, score
+
+SELECT first_name, --2
+	country,
+	score
+	FROM dbo.customers --1
+GO
+
+SELECT customers.first_name, --3
+	customers.country,
+	customers.score
+	FROM dbo.customers AS customers --1 --2
+GO
+
+-- ======================================================
+--WHERE
+--Retrieve all customers and Filter using WHERE
+-- condition syntax SQL
+-- ======================================================
+
+SELECT * --3
+	FROM dbo.customers --1
+	WHERE score > 500 --2
+GO
+
+SELECT * --3
+	FROM dbo.customers --1
+	WHERE score <= 500 --2
+GO
+
+SELECT * --3
+	FROM dbo.customers  --1
+	WHERE score <> 0 --2
+GO
+
+SELECT * --3
+	FROM dbo.customers  --1
+	WHERE score != 0 --2
+GO
+
+SELECT * --3
+	FROM dbo.customers  --1
+	WHERE Country = 'Germany' --string value inside single quoate --2
+GO
+
+
+-- ======================================================
+--ORDER BY
+--Retrieve all customers's score and sort the result by using ORDER BY 
+--ASC mean lowest score first
+--DESC mean Highest score first
+-- ======================================================
+
+SELECT * --3
+	FROM dbo.customers --1
+	ORDER BY score ASC --2
+GO
+
+SELECT * --3
+	FROM dbo.customers --1
+	ORDER BY score DESC --2
+GO
+
+SELECT * --4
+	FROM dbo.customers --1
+	WHERE Country = 'Germany' --2
+	ORDER BY score DESC --3
+GO
+
+
+--Retrieve all customers's id and sort the result by using ORDER BY id
+SELECT * --3
+	FROM dbo.customers --1
+	ORDER BY id ASC --2
+GO
+
+SELECT * --3
+	FROM dbo.customers --1
+	ORDER BY id DESC --2
+GO
+
+
+--Nested ORDER BY separated based on repetition columns
+SELECT * --3
+	FROM dbo.customers --1
+	ORDER BY country ASC, score DESC --2
+GO
+
+
+-- ======================================================
+--GROUP BY
+--combines rows with the same value
+--Aggregates a column By another column
+--like Total score By Country
+-- ======================================================
+
+SELECT country, --3
+	SUM(score) --Aggreegation
+	FROM dbo.customers --1
+	GROUP BY country --2
+GO
+
+SELECT country, --3
+	SUM(score) AS total_score --Aggreegation
+	FROM dbo.customers --1
+	GROUP BY country --2
+GO
+
+SELECT country AS customer_country, --3
+	SUM(score) AS total_score --Aggreegation
+	FROM dbo.customers --1
+	GROUP BY country --2
+GO
+
+
+--Find the total score and total number of customers for each country
+
+SELECT country,
+	SUM(score) AS total_score, --Aggreegation
+	COUNT(id) AS total_customers --Aggreegation
+	FROM dbo.customers
+	GROUP BY country
+GO
+
+
+-- ======================================================
+--HAVING
+--Filters Data After Aggresgation
+--can be ussed only with Group By
+-- ======================================================
+
+SELECT country, --4
+	SUM(score) 
+	FROM dbo.customers --1
+	GROUP BY country --2
+	HAVING SUM(score)>800  --3
+GO
+
+SELECT country, --5
+	SUM(score) 
+	FROM dbo.customers --1
+	WHERE score > 400 --2
+	GROUP BY country --3
+	HAVING SUM(score)>800  --4
+GO
+
+--Find the average score for each scountry 
+--considering only customers with a score not equal to 0
+--and return only those countries with
+--an average score greater than 430
+
+SELECT country,
+	AVG(score) AS avg_score
+	FROM dbo.customers
+	WHERE score != 0
+	GROUP BY country
+	HAVING AVG(score) > 430
+GO
+
+
+-- ======================================================
+--DISTINCT
+--Removes Duplicates (Repeated values)
+--each value appears only once
+-- ======================================================
+
+SELECT 
+	country
+	FROM dbo.customers
+GO
+--Return Unique list of all countries
+SELECT DISTINCT country
+	FROM dbo.customers
+GO
+	--avoid to use DISTINCT cause it i'll slow down your table/query
+
+
+-- ======================================================
+--TOP (limit)
+--Restrict the number of Rows Returned
+-- ======================================================
+
+SELECT TOP 3
+	*
+FROM dbo.customers
+-- will return 1st 3 rows of the table
+
+--retrieve the top3 customers with the highest scores
+SELECT TOP 3
+	*
+	FROM dbo.customers
+	ORDER BY score DESC
+GO
+
+SELECT TOP 3
+	country,
+	score
+	FROM dbo.customers
+	ORDER BY score DESC
+GO
+
+--retrieve the Lowest 2 customers based on the score
+SELECT TOP 2
+	*
+	FROM dbo.customers
+	ORDER BY score ASC
+GO
+
+--Get the two most Recent Orders
+SELECT *
+	FROM dbo.orders
+GO
+
+SELECT TOP 2
+	*
+	FROM dbo.orders
+	ORDER BY order_date DESC
+GO
+
+
+-- ======================================================
+--Execution Order
+--VS
+--Coding Order
+--1.24.00
+-- ======================================================
+
+SELECT /*--5*/ DISTINCT /*--6*/ TOP 3 /*--8*/ country,score,AVG(score) AS average_score
+FROM dbo.customers --1
+WHERE score >0 --2
+GROUP BY country,score --3
+HAVING AVG(score) >= 0 --4
+ORDER BY score DESC --7
+GO
+
+--1.FROM -> 2.WHERE -> 3.GROUP BY -> 4.HAVING //--Aggreegation -> 5.SELECT (*)  //--Aggreegation -> 6.DISTICT //--Aggreegation -> 7.ORDER BY (ASC,DESC) -> 8.TOP (limit) //--Aggreegation -> GO
+
+
+-- ======================================================
+-- to run multiple query use ';' 
+-- ======================================================
+
+SELECT *
+	FROM dbo.customers;
+
+SELECT *
+	FROM dbo.orders;
+
+
+-- ======================================================
+-- static values 
+-- ======================================================
+SELECT 123;
+GO
+
+SELECT 123 AS static_num;
+GO
+
+SELECT 'Hello' AS static_string;
+GO
+
+SELECT 123 AS static_num
+	FROM dbo.customers;
+GO
+
+SELECT 123 AS static_num,
+	'Hello' AS static_string
+	FROM dbo.customers;
+GO
+
+SELECT *,
+	123 AS static_num,
+	'Hello' AS static_string
+	FROM dbo.customers;
+GO
+
+SELECT id,
+	first_name,
+	country,
+	score,
+	123 AS static_num,
+	'Hello' AS static_string
+	FROM dbo.customers;
+GO
+
+SELECT id,
+	country,
+	123 AS static_num,
+	'Hello' AS static_string
+	FROM dbo.customers;
+GO
+
+
